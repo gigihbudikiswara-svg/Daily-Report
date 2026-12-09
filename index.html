@@ -64,32 +64,50 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Foto Dokumentasi (buka langsung dari kamera HP)</label>
-                    <input type="file" id="fotoKegiatan" accept="image/*" capture="environment" class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">📷 Foto Dokumentasi</label>
+                    <div class="space-y-2">
+                        <p class="text-xs text-gray-500">Pilih salah satu:</p>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">— Ambil dari Kamera</label>
+                            <input type="file" id="fotoKamera" accept="image/*" capture="environment" class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-green-50 file:text-green-700 hover:file:bg-green-100">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">— Pilih dari Galeri HP</label>
+                            <input type="file" id="fotoGaleri" accept="image/*" class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        </div>
+                    </div>
                     <div id="fotoPreview" class="mt-3 hidden">
-                        <p class="text-xs text-gray-500 mb-1">Pratinjau foto:</p>
+                        <p class="text-xs text-gray-500 mb-1">✅ Foto Terpilih:</p>
                         <img id="previewImg" class="preview-img">
+                        <p id="namaFoto" class="text-xs text-gray-400 mt-1"></p>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- === TOMBOL AKSI === -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <button onclick="simpanLaporan()" class="bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition">💾 Simpan Laporan</button>
-            <button onclick="eksporKeExcel()" class="bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 transition">📊 Unduh Excel</button>
-            <button onclick="kirimKeWhatsApp()" class="bg-green-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-600 transition">💬 Kirim WA</button>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <button onclick="simpanLaporan()" class="bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition">💾 Simpan ke Daftar</button>
+            <button onclick="resetForm()" class="bg-gray-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-gray-600 transition">🔄 Form Baru</button>
         </div>
-        <button onclick="kirimKeEmail()" class="w-full bg-gray-700 text-white py-3 px-4 rounded-lg font-medium hover:bg-gray-800 transition">✉️ Kirim via Email</button>
 
-        <!-- === DAFTAR LAPORAN === -->
-        <section class="bg-white rounded-xl p-5 card mt-8">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-lg font-semibold text-gray-700">📋 Riwayat Laporan</h2>
-                <button onclick="hapusSemua()" class="text-sm text-red-500 hover:text-red-700">🗑️ Hapus Semua</button>
+        <div class="border-t pt-4 mt-6">
+            <h3 class="text-center font-medium text-gray-600 mb-3">📤 Kirim Semua Laporan</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <button onclick="eksporKeExcel()" class="bg-green-600 text-white py-3 px-3 rounded-lg font-medium hover:bg-green-700 transition text-sm">📊 Unduh Excel</button>
+                <button onclick="kirimKeWhatsApp()" class="bg-green-500 text-white py-3 px-3 rounded-lg font-medium hover:bg-green-600 transition text-sm">💬 Kirim WA</button>
+                <button onclick="kirimKeEmail()" class="bg-gray-700 text-white py-3 px-3 rounded-lg font-medium hover:bg-gray-800 transition text-sm">✉️ Kirim Email</button>
             </div>
-            <div id="daftarLaporan" class="space-y-3 text-sm text-gray-500">
-                <p>Belum ada laporan yang tersimpan</p>
+        </div>
+
+        <!-- === DAFTAR LAPORAN TERKUMPUL === -->
+        <section class="bg-white rounded-xl p-5 card mt-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-gray-700">📋 Daftar Laporan <span id="jumlahLaporan" class="text-sm font-normal text-blue-600">(0 laporan)</span></h2>
+                <button onclick="hapusSemua()" class="text-sm text-red-500 hover:text-red-700">🗑️ Kosongkan</button>
+            </div>
+            <div id="daftarLaporan" class="space-y-3 text-sm">
+                <p class="text-gray-400 italic">Belum ada laporan yang disimpan. Isi form lalu klik "Simpan ke Daftar".</p>
             </div>
         </section>
 
@@ -100,24 +118,42 @@
     </footer>
 
     <script>
+        // === KONTAK TUJUAN ===
+        const NOMOR_WA = '6289602277633';
+        const ALAMAT_EMAIL = 'gigihbudikiswara@gmail.com';
+
         // Tampilkan tanggal hari ini
         document.getElementById('tanggalHariIni').textContent = new Date().toLocaleDateString('id-ID', {
             weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
         });
 
-        // Pratinjau foto yang dipilih
-        const fotoInput = document.getElementById('fotoKegiatan');
-        fotoInput.addEventListener('change', function(e) {
+        // Variabel simpan nama foto
+        let namaFotoTerpilih = '';
+
+        // Pratinjau foto dari Kamera
+        const fotoKamera = document.getElementById('fotoKamera');
+        fotoKamera.addEventListener('change', function(e) {
             const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('previewImg').src = e.target.result;
-                    document.getElementById('fotoPreview').classList.remove('hidden');
-                };
-                reader.readAsDataURL(file);
-            }
+            if (file) tampilkanPreview(file);
         });
+
+        // Pratinjau foto dari Galeri
+        const fotoGaleri = document.getElementById('fotoGaleri');
+        fotoGaleri.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) tampilkanPreview(file);
+        });
+
+        function tampilkanPreview(file) {
+            namaFotoTerpilih = file.name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('namaFoto').textContent = 'Nama file: ' + namaFotoTerpilih;
+                document.getElementById('fotoPreview').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
 
         // Ambil data tersimpan
         function ambilData() {
@@ -132,26 +168,26 @@
             const action = document.getElementById('action').value.trim();
             const countermeasure = document.getElementById('countermeasure').value.trim();
             const deskripsiKegiatan = document.getElementById('deskripsiKegiatan').value.trim();
-            const fotoNama = document.getElementById('fotoKegiatan').files[0]?.name || '';
 
             if (!masalah && !deskripsiKegiatan) {
-                alert('Harap isi minimal salah satu bagian laporan!');
+                alert('⚠️ Harap isi minimal salah satu bagian laporan!');
                 return;
             }
 
             const laporan = {
                 id: Date.now(),
                 tanggal: new Date().toLocaleDateString('id-ID'),
-                waktu: new Date().toLocaleTimeString('id-ID'),
+                waktuInput: new Date().toLocaleTimeString('id-ID'),
                 masalah, jamMulai, jamSelesai, action, countermeasure,
-                deskripsiKegiatan, fotoNama
+                deskripsiKegiatan,
+                namaFoto: namaFotoTerpilih || '-'
             };
 
             const data = ambilData();
             data.unshift(laporan);
             localStorage.setItem('laporanHarian', JSON.stringify(data));
             
-            alert('✅ Laporan berhasil disimpan!');
+            alert('✅ Laporan berhasil disimpan ke daftar!');
             resetForm();
             tampilkanRiwayat();
         }
@@ -164,122 +200,75 @@
             document.getElementById('action').value = '';
             document.getElementById('countermeasure').value = '';
             document.getElementById('deskripsiKegiatan').value = '';
-            document.getElementById('fotoKegiatan').value = '';
+            document.getElementById('fotoKamera').value = '';
+            document.getElementById('fotoGaleri').value = '';
             document.getElementById('fotoPreview').classList.add('hidden');
+            namaFotoTerpilih = '';
         }
 
         // Tampilkan riwayat
         function tampilkanRiwayat() {
             const data = ambilData();
             const wadah = document.getElementById('daftarLaporan');
+            document.getElementById('jumlahLaporan').textContent = `(${data.length} laporan)`;
             
             if (data.length === 0) {
-                wadah.innerHTML = '<p>Belum ada laporan yang tersimpan</p>';
+                wadah.innerHTML = '<p class="text-gray-400 italic">Belum ada laporan yang disimpan. Isi form lalu klik "Simpan ke Daftar".</p>';
                 return;
             }
 
-            wadah.innerHTML = data.map(item => `
-                <div class="border-b border-gray-100 pb-2">
-                    <div class="font-medium text-gray-800">${item.tanggal} — ${item.waktu}</div>
-                    ${item.masalah ? `<div class="text-red-600 text-xs mt-1">⚠️ Masalah: ${item.masalah.substring(0,40)}${item.masalah.length>40?'...':''}</div>` : ''}
-                    ${item.deskripsiKegiatan ? `<div class="text-green-600 text-xs">📋 Kegiatan: ${item.deskripsiKegiatan.substring(0,40)}${item.deskripsiKegiatan.length>40?'...':''}</div>` : ''}
-                    ${item.fotoNama ? `<div class="text-blue-500 text-xs">📸 Foto: ${item.fotoNama}</div>` : ''}
+            wadah.innerHTML = data.map((item, idx) => `
+                <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                    <div class="font-medium text-gray-800">📌 Laporan #${data.length - idx} — ${item.tanggal} ${item.waktuInput}</div>
+                    ${item.masalah ? `<div class="text-red-600 text-xs mt-1"><b>Masalah:</b> ${item.masalah}</div>` : ''}
+                    ${item.jamMulai ? `<div class="text-xs text-gray-500"><b>Jam:</b> ${item.jamMulai} - ${item.jamSelesai || '-'}</div>` : ''}
+                    ${item.action ? `<div class="text-xs text-gray-600"><b>Tindakan:</b> ${item.action}</div>` : ''}
+                    ${item.countermeasure ? `<div class="text-xs text-gray-600"><b>Countermeasure:</b> ${item.countermeasure}</div>` : ''}
+                    ${item.deskripsiKegiatan ? `<div class="text-green-600 text-xs mt-1"><b>Kegiatan:</b> ${item.deskripsiKegiatan}</div>` : ''}
+                    ${item.namaFoto && item.namaFoto !== '-' ? `<div class="text-blue-500 text-xs mt-1">📸 Foto: ${item.namaFoto}</div>` : ''}
                 </div>
             `).join('');
         }
 
-        // Ekspor ke Excel
+        // === EKSPOR KE EXCEL — SEMUA DATA DALAM 1 FILE ===
         function eksporKeExcel() {
             const data = ambilData();
-            if (data.length === 0) { alert('Belum ada data untuk diekspor!'); return; }
+            if (data.length === 0) { alert('⚠️ Belum ada data untuk diekspor!'); return; }
 
-            const dataBersih = data.map(item => ({
+            const dataBersih = data.map((item, idx) => ({
+                'No': data.length - idx,
                 'Tanggal': item.tanggal,
-                'Waktu Input': item.waktu,
-                'Masalah': item.masalah,
-                'Jam Mulai': item.jamMulai,
-                'Jam Selesai': item.jamSelesai,
-                'Tindakan': item.action,
-                'Countermeasure': item.countermeasure,
-                'Laporan Kegiatan': item.deskripsiKegiatan,
-                'Nama File Foto': item.fotoNama
+                'Waktu Input': item.waktuInput,
+                'Masalah': item.masalah || '-',
+                'Jam Mulai': item.jamMulai || '-',
+                'Jam Selesai': item.jamSelesai || '-',
+                'Tindakan': item.action || '-',
+                'Countermeasure': item.countermeasure || '-',
+                'Laporan Kegiatan': item.deskripsiKegiatan || '-',
+                'Nama File Foto': item.namaFoto || '-'
             }));
 
             const ws = XLSX.utils.json_to_sheet(dataBersih);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Laporan Harian");
-            XLSX.writeFile(wb, `Laporan_Harian_${new Date().toLocaleDateString('id-ID').replace(/\//g,'-')}.xlsx`);
+            
+            const namaFile = `Laporan_Harian_${new Date().toLocaleDateString('id-ID').replace(/\//g,'-')}.xlsx`;
+            XLSX.writeFile(wb, namaFile);
+            
+            alert(`✅ File Excel terunduh!\n📁 Nama file: ${namaFile}\n📊 Berisi ${data.length} laporan`);
         }
 
-        // Kirim ke WhatsApp
+        // === KIRIM KE WHATSAPP ===
         function kirimKeWhatsApp() {
-            const masalah = document.getElementById('masalah').value || '-';
-            const jamMulai = document.getElementById('jamMulai').value || '-';
-            const jamSelesai = document.getElementById('jamSelesai').value || '-';
-            const action = document.getElementById('action').value || '-';
-            const countermeasure = document.getElementById('countermeasure').value || '-';
-            const kegiatan = document.getElementById('deskripsiKegiatan').value || '-';
-            const tanggal = new Date().toLocaleDateString('id-ID');
+            const data = ambilData();
+            if (data.length === 0) { alert('⚠️ Belum ada laporan untuk dikirim!'); return; }
 
-            const pesan = `
-*📝 LAPORAN HARIAN — ${tanggal}*
+            let pesan = `*📝 LAPORAN HARIAN — ${new Date().toLocaleDateString('id-ID')}*\n`;
+            pesan += `*Jumlah Laporan: ${data.length}*\n\n`;
 
-*⚠️ BAGIAN 1: MASALAH & PENANGANAN*
-Masalah: ${masalah}
-Jam Mulai: ${jamMulai}
-Jam Selesai: ${jamSelesai}
-Tindakan: ${action}
-Countermeasure: ${countermeasure}
-
-*📸 BAGIAN 2: LAPORAN KEGIATAN*
-${kegiatan}
-
-———
-*Catatan:* Foto dilampirkan secara terpisah, atau kirim file Excel yang sudah diunduh.
-            `.trim();
-
-            const nomorHP = prompt('Masukkan nomor HP tujuan (dengan kode negara, contoh: 6281234567890):');
-            if (!nomorHP) return;
-            
-            const url = `https://wa.me/${nomorHP.replace(/\+/g,'')}?text=${encodeURIComponent(pesan)}`;
-            window.open(url, '_blank');
-        }
-
-        // Kirim via Email
-        function kirimKeEmail() {
-            const masalah = document.getElementById('masalah').value || '-';
-            const jamMulai = document.getElementById('jamMulai').value || '-';
-            const jamSelesai = document.getElementById('jamSelesai').value || '-';
-            const action = document.getElementById('action').value || '-';
-            const countermeasure = document.getElementById('countermeasure').value || '-';
-            const kegiatan = document.getElementById('deskripsiKegiatan').value || '-';
-            const tanggal = new Date().toLocaleDateString('id-ID');
-
-            const subjek = `Laporan Harian — ${tanggal}`;
-            const isi = `
-LAPORAN HARIAN — ${tanggal}
-
-=== BAGIAN 1: MASALAH & PENANGANAN ===
-Masalah: ${masalah}
-Jam Mulai: ${jamMulai}
-Jam Selesai: ${jamSelesai}
-Tindakan: ${action}
-Countermeasure: ${countermeasure}
-
-=== BAGIAN 2: LAPORAN KEGIATAN ===
-${kegiatan}
-
----
-Silakan lampirkan foto & file Excel secara manual.
-            `.trim();
-
-            const emailTujuan = prompt('Masukkan alamat email tujuan:');
-            if (!emailTujuan) return;
-            
-            window.location.href = `mailto:${emailTujuan}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(isi)}`;
-        }
-
-        function hapusSemua() {
-            if (confirm('Yakin ingin menghapus SEMUA riwayat laporan? Tindakan ini tidak bisa dibatalkan!')) {
-                localStorage.removeItem('laporanHarian');
-                tampilkanRi
+            data.forEach((item, idx) => {
+                const nomor = data.length - idx;
+                pesan += `═══════════════════\n`;
+                pesan += `*📌 LAPORAN #${nomor}*\n`;
+                pesan += `📅 Tanggal: ${item.tanggal} ${item.waktuInput}\n`;
+                pesan += `⚠️ Masalah: ${
